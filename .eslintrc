@@ -26,7 +26,9 @@
 					"stdLibBrowser": true
 				}
 			}
-		]
+		],
+		"jsdoc/newline-after-description": 0,
+		"jsdoc/check-examples": 0
 	},
 	"ignorePatterns": ["helpers/esbuild/shim.js", "example/**/*"],
 	"overrides": [

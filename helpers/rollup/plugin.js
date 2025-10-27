@@ -19,10 +19,30 @@ function handleCircularDependancyWarning(warning, warningHandler) {
 		!(
 			warning.code === 'CIRCULAR_DEPENDENCY' &&
 			packagesWithCircularDependencies.some((modulePath) => {
-				if (typeof warning.importer !== 'string') {
-					return false;
+				// Handle both Rollup 3 (warning.importer) and Rollup 4 (warning.ids/message) APIs
+				const importer = /** @type {any} */ (warning).importer;
+				const ids = /** @type {any} */ (warning).ids;
+				const message = warning.message || '';
+
+				if (
+					typeof importer === 'string' &&
+					importer.includes(modulePath)
+				) {
+					return true;
 				}
-				return warning.importer.includes(modulePath);
+				if (
+					Array.isArray(ids) &&
+					ids.some(
+						(id) =>
+							typeof id === 'string' && id.includes(modulePath)
+					)
+				) {
+					return true;
+				}
+				if (message.includes(modulePath)) {
+					return true;
+				}
+				return false;
 			})
 		)
 	) {
