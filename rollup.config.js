@@ -5,10 +5,10 @@ const { promises: fs } = require('fs');
 const { default: babel } = require('@rollup/plugin-babel');
 const commonjs = require('@rollup/plugin-commonjs');
 const execa = require('execa');
-const cpy = require('cpy');
 const del = require('del');
 
-function getConfig(filename, options = {}) {
+async function getConfig(filename, options = {}) {
+	const cpy = (await import(/* webpackChunkName: "cpy" */ 'cpy')).default;
 	const { cjsOutro = '', cjsExports = 'auto' } = options;
 	return {
 		input: filename,
@@ -65,6 +65,7 @@ function getConfig(filename, options = {}) {
 								exclude: [
 									'test/**/*.js',
 									'types/**/*-test*',
+									'types/**/*.d.ts',
 									'helpers/**/*.js'
 								],
 								compilerOptions: {
@@ -148,34 +149,36 @@ function getConfig(filename, options = {}) {
 	};
 }
 
-module.exports = [
-	'index.js',
-	'mock/buffer.js',
-	'mock/console.js',
-	'mock/dns.js',
-	'mock/empty.js',
-	'mock/net.js',
-	'mock/process.js',
-	'mock/punycode.js',
-	'mock/tls.js',
-	'mock/tty.js',
+module.exports = Promise.all(
 	[
-		'proxy/url.js',
-		{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
-	],
-	[
-		'proxy/querystring.js',
-		{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
-	],
-	[
-		'proxy/process.js',
-		{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
-	],
-	[
-		'proxy/process/browser.js',
-		{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
-	]
-].map((entry) => {
-	const [filename, options = {}] = [].concat(entry);
-	return getConfig(filename, options);
-});
+		'index.js',
+		'mock/buffer.js',
+		'mock/console.js',
+		'mock/dns.js',
+		'mock/empty.js',
+		'mock/net.js',
+		'mock/process.js',
+		'mock/punycode.js',
+		'mock/tls.js',
+		'mock/tty.js',
+		[
+			'proxy/url.js',
+			{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
+		],
+		[
+			'proxy/querystring.js',
+			{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
+		],
+		[
+			'proxy/process.js',
+			{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
+		],
+		[
+			'proxy/process/browser.js',
+			{ cjsOutro: 'exports = module.exports = api;', cjsExports: 'named' }
+		]
+	].map(async (entry) => {
+		const [filename, options = {}] = [].concat(entry);
+		return getConfig(filename, options);
+	})
+);

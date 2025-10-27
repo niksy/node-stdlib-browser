@@ -4,12 +4,12 @@ import assert from 'assert';
 import path from 'path';
 import execa from 'execa';
 import parseNodeVersion from 'parse-node-version';
-import api from '../index';
-import url from '../proxy/url';
-import qs from '../proxy/querystring';
-import _process from '../proxy/process';
+import api from '../cjs/index';
+import url from '../cjs/proxy/url';
+import qs from '../cjs/proxy/querystring';
+import _process from '../cjs/proxy/process';
 
-/** @typedef {import('../index').PackageNames} PackageNames */
+/** @typedef {import('../cjs/index').PackageNames} PackageNames */
 
 const context = path.resolve(__dirname, '../');
 
@@ -21,36 +21,36 @@ const packages = {
 	_stream_writable: 'node_modules/readable-stream',
 	assert: 'node_modules/assert',
 	buffer: 'node_modules/buffer',
-	child_process: 'mock/empty.js',
-	cluster: 'mock/empty.js',
+	child_process: 'cjs/mock/empty.js',
+	cluster: 'cjs/mock/empty.js',
 	console: 'node_modules/console-browserify',
 	constants: 'node_modules/constants-browserify',
 	crypto: 'node_modules/crypto-browserify',
-	dgram: 'mock/empty.js',
-	dns: 'mock/empty.js',
+	dgram: 'cjs/mock/empty.js',
+	dns: 'cjs/mock/empty.js',
 	domain: 'node_modules/domain-browser',
 	events: 'node_modules/events',
-	fs: 'mock/empty.js',
+	fs: 'cjs/mock/empty.js',
 	http: 'node_modules/stream-http',
 	https: 'node_modules/https-browserify',
-	http2: 'mock/empty.js',
-	module: 'mock/empty.js',
-	net: 'mock/empty.js',
+	http2: 'cjs/mock/empty.js',
+	module: 'cjs/mock/empty.js',
+	net: 'cjs/mock/empty.js',
 	os: 'node_modules/os-browserify',
 	path: 'node_modules/path-browserify',
-	process: 'proxy/process',
+	process: 'cjs/proxy/process',
 	punycode: 'node_modules/punycode',
-	querystring: 'proxy/querystring.js',
-	readline: 'mock/empty.js',
-	repl: 'mock/empty.js',
+	querystring: 'cjs/proxy/querystring.js',
+	readline: 'cjs/mock/empty.js',
+	repl: 'cjs/mock/empty.js',
 	stream: 'node_modules/stream-browserify',
 	string_decoder: 'node_modules/string_decoder',
 	sys: 'node_modules/util',
 	timers: 'node_modules/timers-browserify',
 	'timers/promises': 'node_modules/isomorphic-timers-promises/cjs',
-	tls: 'mock/empty.js',
+	tls: 'cjs/mock/empty.js',
 	tty: 'node_modules/tty-browserify',
-	url: 'proxy/url.js',
+	url: 'cjs/proxy/url.js',
 	util: 'node_modules/util',
 	vm: 'node_modules/vm-browserify',
 	zlib: 'node_modules/browserify-zlib'
