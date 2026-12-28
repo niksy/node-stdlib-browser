@@ -368,7 +368,30 @@ describe('`querystring` additional exports', function () {
 		});
 	});
 
+	describe('Parsing malformed escapes', function () {
+		it('should handle encoded keys and repeated values', function () {
+			assert.deepEqual(
+				qs.parse('discount=50%off&q=100%25%&q=a+b%26c&x%=%C3%28'),
+				{ discount: '50%off', q: ['100%%', 'a b&c'], 'x%': '�(' }
+			);
+		});
+
+		it('should keep decode separators and key limits', function () {
+			assert.deepEqual(
+				qs.decode('a:50%off;b:one%3Btwo;c:3', ';', ':', { maxKeys: 2 }),
+				{ a: '50%off', b: 'one;two' }
+			);
+		});
+	});
+
 	describe('unescape', function () {
+		it('should decode valid bytes while preserving stray percent signs', function () {
+			assert.strictEqual(qs.unescape('50%off'), '50%off');
+			assert.strictEqual(qs.unescape('100%25%'), '100%%');
+			assert.strictEqual(qs.unescape('%C5%8A%'), 'Ŋ%');
+			assert.strictEqual(qs.unescape('%C3%28'), '�(');
+		});
+
 		it('does basic unescaping', function () {
 			assert.deepEqual(qs.unescape('5'), '5');
 			assert.deepEqual(qs.unescape('test'), 'test');
